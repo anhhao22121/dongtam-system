@@ -10,8 +10,17 @@ class Product extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'size', 'color', 'material', 
-        'stock_quantity', 'sold_quantity', 'price'
+        'sku', 
+        'name', 
+        'gender', // <--- THÊM DÒNG NÀY (Giới tính)
+        'image',  // <--- THÊM DÒNG NÀY (Hình ảnh)
+        'size', 
+        'color', 
+        'material', 
+        'price', 
+        'stock_quantity', 
+        'sold_quantity', 
+        'discount'
     ];
 
     // Logic OOP: Kiểm tra xem còn hàng không?
