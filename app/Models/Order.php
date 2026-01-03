@@ -11,6 +11,7 @@ class Order extends Model
 
     protected $fillable = [
         'customer_id', 
+        'user_id', // --- MỚI: ID nhân viên xử lý đơn
         'subtotal', 
         'shipping_fee', 
         'is_free_ship', 
@@ -18,7 +19,7 @@ class Order extends Model
         'total_amount', 
         'delivery_date', 
         'status',
-        'note' // Đừng quên cái này sếp nhé, form có nhập mà không lưu thì phí
+        'note' 
     ];
 
     public function customer()
@@ -29,5 +30,12 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    // --- MỚI: Đơn hàng thuộc về 1 nhân viên xử lý ---
+    public function user()
+    {
+        // Liên kết: 1 Đơn hàng thuộc về 1 User (người tạo/xử lý)
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

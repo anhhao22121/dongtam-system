@@ -126,7 +126,6 @@
         document.body.style.overflow = 'hidden'; // Khóa cuộn trang chính
         
         // Cập nhật link in ấn
-        // Lưu ý: appUrl đã được khai báo ở file index.blade.php
         document.getElementById('btn-print-order').href = `${appUrl}/admin/orders/${orderId}/print`;
         document.getElementById('btn-export-pdf').href = `${appUrl}/admin/orders/${orderId}/pdf`;
         
@@ -162,7 +161,7 @@
                     };
                     document.getElementById('d-status').innerHTML = statusMap[order.status] || order.status;
 
-                    // C. Render danh sách sản phẩm
+                    // C. Render danh sách sản phẩm (CÓ THÊM SKU)
                     const tbody = document.getElementById('d-items-list');
                     tbody.innerHTML = ''; // Xóa loading
 
@@ -171,6 +170,9 @@
                         // Xử lý link ảnh
                         const imageSrc = product.image ? `${appUrl}/${product.image}` : 'https://via.placeholder.com/50?text=No+Img';
                         
+                        // Lấy SKU (Mã sản phẩm) - MỚI THÊM
+                        const sku = product.sku || '---';
+
                         // Xử lý file đính kèm
                         let attachmentHtml = '';
                         if(item.attachment) {
@@ -184,10 +186,18 @@
                             <tr class="hover:bg-gray-50 transition-colors">
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-3">
-                                        <img src="${imageSrc}" class="w-10 h-10 rounded object-cover border bg-white flex-shrink-0">
+                                        <div class="w-10 h-10 rounded border bg-white flex-shrink-0 flex items-center justify-center overflow-hidden relative">
+                                            <img src="${imageSrc}" class="w-full h-full object-cover">
+                                        </div>
                                         <div>
                                             <div class="font-bold text-gray-800 text-sm line-clamp-1">${product.name || 'Sản phẩm đã xóa'}</div>
-                                            <div class="text-xs text-gray-500">${product.size || '-'} / ${product.color || '-'}</div>
+                                            
+                                            <div class="text-xs text-gray-500 mt-0.5 flex items-center gap-2">
+                                                <span class="font-mono bg-gray-100 px-1 rounded border border-gray-200 text-gray-600 font-medium" title="Mã sản phẩm">${sku}</span>
+                                                <span class="text-gray-300">|</span>
+                                                <span>${product.size || '-'} / ${product.color || '-'}</span>
+                                            </div>
+
                                             ${attachmentHtml}
                                             ${item.note ? `<div class="text-[10px] text-gray-500 italic mt-0.5 bg-yellow-50 px-1 rounded border border-yellow-100 inline-block">Note: ${item.note}</div>` : ''}
                                         </div>
@@ -201,7 +211,7 @@
                         tbody.insertAdjacentHTML('beforeend', html);
                     });
 
-                    // D. Fill Tổng tiền (Sử dụng hàm helper formatMoney)
+                    // D. Fill Tổng tiền
                     document.getElementById('d-subtotal').innerText = formatMoney(order.subtotal);
                     document.getElementById('d-ship').innerText = formatMoney(order.shipping_fee);
                     document.getElementById('d-vat').innerText = formatMoney(order.vat_amount);

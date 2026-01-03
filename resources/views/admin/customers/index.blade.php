@@ -9,169 +9,149 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
-        .animate-spin { animation: spin 1s linear infinite; }
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        nav[role="navigation"] svg { width: 1.25rem; height: 1.25rem; }
+        .custom-scroll::-webkit-scrollbar { height: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
     </style>
 </head>
-<body class="flex h-screen overflow-hidden">
+<body class="flex h-screen overflow-hidden text-sm text-gray-700">
 
-    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-20">
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-20 shadow-sm">
         <div class="h-16 flex items-center px-6 border-b border-gray-100">
-            <span class="text-xl font-bold text-gray-800">Laravel</span>
+            <span class="text-xl font-bold text-gray-800 tracking-tight">DongTam<span class="text-blue-600">Admin</span></span>
         </div>
         <nav class="flex-1 p-4 space-y-1">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 transition-all">
-                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Bảng Điều Khiển
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition-all font-medium">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Tổng quan
             </a>
-            <a href="{{ route('orders.index') }}" class="flex items-center gap-3 px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 transition-all">
-                <i data-lucide="shopping-cart" class="w-5 h-5"></i> Đơn Hàng
+            @if(Auth::user()->role === 'admin')
+            <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition-all font-medium">
+                <i data-lucide="shield-check" class="w-5 h-5"></i> Nhân sự
             </a>
-            <a href="{{ route('products.index') }}" class="flex items-center gap-3 px-3 py-2 text-gray-600 rounded-lg hover:bg-gray-50 transition-all">
-                <i data-lucide="package" class="w-5 h-5"></i> Sản Phẩm
+            @else
+            <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition-all font-medium">
+                <i data-lucide="user" class="w-5 h-5"></i> Hồ sơ cá nhân
             </a>
-            <a href="{{ route('customers.index') }}" class="flex items-center gap-3 px-3 py-2 bg-blue-50 text-blue-600 font-medium rounded-lg">
-                <i data-lucide="users" class="w-5 h-5"></i> Khách Hàng
+            @endif
+            <a href="{{ route('orders.index') }}" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition-all font-medium">
+                <i data-lucide="shopping-cart" class="w-5 h-5"></i> Đơn hàng
+            </a>
+            <a href="{{ route('products.index') }}" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition-all font-medium">
+                <i data-lucide="package" class="w-5 h-5"></i> Sản phẩm
+            </a>
+            <a href="{{ route('customers.index') }}" class="flex items-center gap-3 px-3 py-2.5 bg-blue-50 text-blue-600 font-bold rounded-lg shadow-sm">
+                <i data-lucide="users" class="w-5 h-5"></i> Khách hàng
             </a>
         </nav>
     </aside>
 
-    <main class="flex-1 flex flex-col overflow-y-auto">
-        <header class="h-16 bg-white border-b border-gray-200 flex justify-between items-center px-8 sticky top-0 z-10 shadow-sm">
-            <div class="text-sm text-gray-500 flex items-center gap-2">
-                Customer <i data-lucide="chevron-right" class="w-4 h-4"></i> Danh sách
+    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-[#f8fafc]">
+        
+        <header class="h-16 bg-white border-b border-gray-200 flex justify-between items-center px-6 sticky top-0 z-10">
+            <div class="flex items-center gap-2 text-gray-500">
+                <span class="font-semibold text-gray-800">Khách hàng</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <span>Danh sách</span>
             </div>
-            <div class="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-xs uppercase">A</div>
-        </header>
-
-        <div class="p-8">
-            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-                <div>
-                    <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Khách Hàng</h1>
-                    <p class="text-sm text-gray-500 mt-1">Quản lý và thống kê khách hàng</p>
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden sm:block">
+                    <p class="text-sm font-bold text-gray-800">{{ Auth::user()->name }}</p>
+                    <p class="text-[10px] uppercase font-bold {{ Auth::user()->role === 'admin' ? 'text-red-600' : 'text-blue-600' }}">
+                        {{ Auth::user()->role === 'admin' ? 'Quản trị viên' : 'Nhân viên' }}
+                    </p>
                 </div>
-
-                <form action="{{ route('customers.index') }}" method="GET" class="flex items-center">
-                    @if(request('keyword')) <input type="hidden" name="keyword" value="{{ request('keyword') }}"> @endif
-                    
-                    <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-500">
-                            <i data-lucide="calendar" class="w-4 h-4"></i>
-                        </div>
-                        <select name="date_filter" onchange="this.form.submit()" class="pl-10 pr-8 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer hover:border-blue-400 transition-colors appearance-none">
-                            <option value="today" {{ $dateFilter == 'today' ? 'selected' : '' }}>📅 Hôm nay</option>
-                            <option value="yesterday" {{ $dateFilter == 'yesterday' ? 'selected' : '' }}>⏮️ Hôm qua</option>
-                            <option value="this_week" {{ $dateFilter == 'this_week' ? 'selected' : '' }}>cw Tuần này</option>
-                            <option value="this_month" {{ $dateFilter == 'this_month' ? 'selected' : '' }}>🗓️ Tháng này</option>
-                            <option value="last_month" {{ $dateFilter == 'last_month' ? 'selected' : '' }}>⏪ Tháng trước</option>
-                            <option value="this_year" {{ $dateFilter == 'this_year' ? 'selected' : '' }}>📊 Năm nay</option>
-                            <option value="all" {{ $dateFilter == 'all' ? 'selected' : '' }}>♾️ Tất cả</option>
-                        </select>
-                        <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-gray-400">
-                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                        </div>
-                    </div>
+                <div class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold border border-gray-200">
+                    {{ substr(Auth::user()->name, 0, 1) }}
+                </div>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button class="p-2 text-gray-400 hover:text-red-600 transition-colors" title="Đăng xuất">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
                 </form>
             </div>
+        </header>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100 flex justify-between items-start hover:shadow-md transition-shadow">
-                    <div>
-                        <p class="text-blue-500 font-bold text-xs uppercase tracking-wider">Khách Mới</p>
-                        <p class="text-3xl font-black text-blue-700 mt-1">+{{ $currNew }}</p>
-                        
-                        @if($dateFilter != 'all')
-                            <div class="flex items-center gap-1 mt-2 text-xs font-medium">
-                                @if($newCusGrowth > 0)
-                                    <span class="text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded flex items-center">
-                                        <i data-lucide="trending-up" class="w-3 h-3 mr-1"></i> {{ number_format($newCusGrowth, 1) }}%
-                                    </span>
-                                @elseif($newCusGrowth < 0)
-                                    <span class="text-red-600 bg-red-100 px-1.5 py-0.5 rounded flex items-center">
-                                        <i data-lucide="trending-down" class="w-3 h-3 mr-1"></i> {{ number_format(abs($newCusGrowth), 1) }}%
-                                    </span>
-                                @else
-                                    <span class="text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">0%</span>
-                                @endif
-                                <span class="text-gray-400 ml-1">{{ $compareText }}</span>
-                            </div>
-                        @else
-                            <p class="text-xs text-blue-400 mt-2">Tổng số khách trong hệ thống</p>
-                        @endif
-                    </div>
-                    <div class="p-3 bg-white rounded-xl text-blue-600 shadow-sm"><i data-lucide="user-plus" class="w-6 h-6"></i></div>
-                </div>
-
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 flex justify-between items-center hover:shadow-md transition-shadow">
-                    <div>
-                        <p class="text-gray-500 font-bold text-xs uppercase tracking-wider">Khách Cũ</p>
-                        <p class="text-3xl font-black text-gray-700 mt-1">{{ $oldCustomersCount }}</p>
-                        <p class="text-xs text-gray-400 mt-2">Khách hàng hiện có</p>
-                    </div>
-                    <div class="p-3 bg-white rounded-xl text-gray-500 shadow-sm"><i data-lucide="users" class="w-6 h-6"></i></div>
-                </div>
-
-                <div class="bg-yellow-50 p-6 rounded-2xl border border-yellow-100 flex justify-between items-start hover:shadow-md transition-shadow relative overflow-hidden">
-                    <div class="z-10 relative">
-                        <p class="text-yellow-600 font-bold text-xs uppercase tracking-wider flex items-center gap-1">
-                            <i data-lucide="crown" class="w-3 h-3"></i> Top Chi Tiêu
-                        </p>
-                        @if($currTop && $currTop->customer)
-                            <p class="text-lg font-bold text-gray-800 mt-1 truncate max-w-[150px]" title="{{ $currTop->customer->name }}">
-                                {{ $currTop->customer->name }}
-                            </p>
-                            <p class="text-sm font-bold text-yellow-700">
-                                {{ number_format($currTop->total_spent, 0, ',', '.') }} đ
-                            </p>
-
-                            @if($dateFilter != 'all')
-                                <div class="flex items-center gap-1 mt-2 text-xs font-medium">
-                                    @if($topSpenderGrowth > 0)
-                                        <span class="text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded flex items-center">
-                                            <i data-lucide="trending-up" class="w-3 h-3 mr-1"></i> {{ number_format($topSpenderGrowth, 1) }}%
-                                        </span>
-                                    @elseif($topSpenderGrowth < 0)
-                                        <span class="text-red-600 bg-red-100 px-1.5 py-0.5 rounded flex items-center">
-                                            <i data-lucide="trending-down" class="w-3 h-3 mr-1"></i> {{ number_format(abs($topSpenderGrowth), 1) }}%
-                                        </span>
-                                    @else
-                                        <span class="text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">--</span>
-                                    @endif
-                                    <span class="text-gray-400 ml-1">so với Top 1 kỳ trước</span>
-                                </div>
-                            @endif
-                        @else
-                            <p class="text-xl font-bold text-gray-400 mt-1">---</p>
-                            <p class="text-xs text-gray-400 mt-2">Chưa có dữ liệu</p>
-                        @endif
-                    </div>
-                    <div class="p-3 bg-white rounded-xl text-yellow-500 shadow-sm z-10"><i data-lucide="trophy" class="w-6 h-6"></i></div>
-                    
-                    <div class="absolute -bottom-4 -right-4 text-yellow-100 opacity-50">
-                        <i data-lucide="gem" class="w-24 h-24"></i>
-                    </div>
-                </div>
+        <div class="flex-1 overflow-y-auto p-6">
+            
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Quản lý Khách Hàng</h1>
+                <p class="text-gray-500 text-sm mt-1">Danh sách và lịch sử mua hàng</p>
             </div>
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                
-                <div class="p-4 border-b border-gray-50 bg-white">
-                    <form action="{{ route('customers.index') }}" method="GET" class="flex flex-col sm:flex-row gap-4 w-full">
-                        <input type="hidden" name="date_filter" value="{{ $dateFilter }}">
 
-                        <div class="relative flex-1">
-                            <button type="submit" class="absolute left-3 top-2.5 text-gray-400 hover:text-blue-500">
-                                <i data-lucide="search" class="w-4 h-4"></i>
-                            </button>
-                            <input type="text" 
-                                   name="keyword" 
-                                   value="{{ request('keyword') }}"
-                                   placeholder="Tìm theo Tên hoặc SĐT..." 
-                                   class="w-full pl-10 pr-10 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all">
+            <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-[calc(100%-100px)]">
+                
+                <div class="flex border-b border-gray-100 overflow-x-auto custom-scroll divide-x divide-gray-100 bg-white">
+                    
+                    <div class="px-6 py-4 min-w-[200px] flex items-center gap-4">
+                        <div class="p-2.5 bg-blue-50 text-blue-600 rounded-full">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Tổng khách</p>
+                            <p class="text-xl font-bold text-gray-800">{{ $oldCustomersCount + $currNew }}</p>
+                        </div>
+                    </div>
+
+                    <div class="px-6 py-4 min-w-[200px] flex items-center gap-4">
+                        <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-full">
+                            <i data-lucide="user-plus" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Mới kỳ này</p>
+                            <div class="flex items-center gap-2">
+                                <p class="text-xl font-bold text-gray-800">+{{ $currNew }}</p>
+                                @if($dateFilter != 'all' && $newCusGrowth != 0)
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold {{ $newCusGrowth > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
+                                        {{ $newCusGrowth > 0 ? '+' : '' }}{{ number_format($newCusGrowth, 0) }}%
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    @if(Auth::user()->role === 'admin')
+                    <div class="px-6 py-4 min-w-[250px] flex items-center gap-4">
+                        <div class="p-2.5 bg-yellow-50 text-yellow-600 rounded-full">
+                            <i data-lucide="crown" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Top Chi Tiêu</p>
+                            @if($currTop && $currTop->customer)
+                                <p class="text-sm font-bold text-gray-800 truncate w-32" title="{{ $currTop->customer->name }}">{{ $currTop->customer->name }}</p>
+                                <p class="text-xs text-yellow-600 font-bold">{{ number_format($currTop->total_spent, 0, ',', '.') }} đ</p>
+                            @else
+                                <p class="text-sm text-gray-400 italic">Chưa có dữ liệu</p>
+                            @endif
+                        </div>
+                    </div>
+                    @endif
+                </div>
+
+                <div class="p-3 bg-gray-50/50 border-b border-gray-100 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                    <div class="hidden sm:block text-xs text-gray-400 font-medium pl-2">
+                        Danh sách chi tiết
+                    </div>
+
+                    <form action="{{ route('customers.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                        <div class="relative min-w-[160px]">
+                            <select name="date_filter" onchange="this.form.submit()" class="w-full appearance-none pl-9 pr-8 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer hover:border-blue-300 transition-all">
+                                <option value="this_month" {{ $dateFilter == 'this_month' ? 'selected' : '' }}>📂 Tháng này</option>
+                                <option value="today" {{ $dateFilter == 'today' ? 'selected' : '' }}>📅 Hôm nay</option>
+                                <option value="this_year" {{ $dateFilter == 'this_year' ? 'selected' : '' }}>📊 Năm nay</option>
+                                <option value="all" {{ $dateFilter == 'all' ? 'selected' : '' }}>♾️ Tất cả</option>
+                            </select>
+                            <i data-lucide="calendar" class="w-4 h-4 text-gray-400 absolute left-3 top-2.5 pointer-events-none"></i>
+                            <i data-lucide="chevron-down" class="w-3 h-3 text-gray-400 absolute right-2.5 top-3 pointer-events-none"></i>
+                        </div>
+
+                        <div class="relative w-full sm:w-64">
+                            <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="🔍 Tìm tên, SĐT..." 
+                                   class="w-full pl-3 pr-8 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm">
                             
                             @if(request('keyword'))
-                                <a href="{{ route('customers.index', ['date_filter' => $dateFilter]) }}" class="absolute right-3 top-2.5 text-gray-400 hover:text-red-500" title="Xóa tìm kiếm">
+                                <a href="{{ route('customers.index', ['date_filter' => $dateFilter]) }}" class="absolute right-2 top-2 text-gray-400 hover:text-red-500 p-0.5 rounded-full hover:bg-red-50">
                                     <i data-lucide="x" class="w-4 h-4"></i>
                                 </a>
                             @endif
@@ -179,53 +159,87 @@
                     </form>
                 </div>
 
-                <table class="w-full text-left">
-                    <thead class="bg-gray-50/50 text-gray-500 text-[11px] uppercase font-bold tracking-widest border-b border-gray-50">
-                        <tr>
-                            <th class="pl-6 py-4">ID</th>
-                            <th class="px-6 py-4">Họ và Tên</th>
-                            <th class="px-6 py-4">Số điện thoại</th>
-                            <th class="px-6 py-4">Địa chỉ</th>
-                            <th class="px-6 py-4 text-right">Tổng chi tiêu</th>
-                            <th class="px-6 py-4 text-right">Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-50 text-sm">
-                        @forelse($customers as $cus)
-                        <tr class="hover:bg-gray-50/50 transition-colors group">
-                            <td class="pl-6 py-4 font-mono text-gray-500 text-xs">#{{ $cus->id }}</td>
-                            <td class="px-6 py-4 font-semibold text-gray-800">{{ $cus->name }}</td>
-                            <td class="px-6 py-4 font-medium text-blue-600">{{ $cus->phone }}</td>
-                            <td class="px-6 py-4 text-gray-500 max-w-xs truncate" title="{{ $cus->address }}">
-                                {{ $cus->address ?? '---' }}
-                            </td>
-                            <td class="px-6 py-4 text-right font-bold text-blue-600">
-                                {{ number_format($cus->orders_sum_total_amount ?? 0, 0, ',', '.') }} đ
-                            </td>
-                            <td class="px-6 py-4 text-right flex justify-end items-center gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button onclick="openEditCustomer({{ $cus->id }})" class="p-1 text-blue-600 hover:bg-blue-50 rounded transition-colors" title="Sửa thông tin">
-                                    <i data-lucide="edit-3" class="w-4 h-4"></i>
-                                </button>
-                                <button onclick="deleteCustomer({{ $cus->id }})" class="p-1 text-red-600 hover:bg-red-50 rounded transition-colors" title="Xóa khách hàng">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="6" class="px-6 py-20 text-center text-gray-400">
-                                <div class="flex flex-col items-center justify-center gap-2">
-                                    <i data-lucide="search-x" class="w-8 h-8 text-gray-300"></i>
-                                    <p>Không tìm thấy khách hàng nào trong khoảng thời gian này.</p>
-                                </div>
-                            </td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-                
+                <div class="flex-1 overflow-auto custom-scroll relative">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-bold tracking-wider sticky top-0 z-10 shadow-sm">
+                            <tr>
+                                <th class="pl-6 py-3 border-b border-gray-100">Khách Hàng</th> <th class="px-6 py-3 border-b border-gray-100">Liên hệ</th> @if(Auth::user()->role === 'admin')
+                                    <th class="px-6 py-3 border-b border-gray-100 text-right">Tổng chi tiêu</th>
+                                @endif
+                                <th class="px-6 py-3 border-b border-gray-100 text-right">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+                            @forelse($customers as $cus)
+                            <tr class="hover:bg-blue-50/30 transition-colors group">
+                                
+                                <td class="pl-6 py-4 align-top">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 text-gray-600 flex items-center justify-center font-bold text-sm border border-gray-200">
+                                            {{ substr($cus->name, 0, 1) }}
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-gray-800 text-sm">{{ $cus->name }}</div>
+                                            <div class="text-[10px] font-mono text-gray-400 mt-0.5 bg-gray-50 px-1.5 rounded inline-block">ID: #{{ $cus->id }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="px-6 py-4 align-top">
+                                    <div class="flex flex-col gap-1">
+                                        <div class="flex items-center gap-2 text-sm font-medium text-blue-600">
+                                            <i data-lucide="phone" class="w-3.5 h-3.5"></i> {{ $cus->phone }}
+                                        </div>
+                                        @if($cus->address)
+                                        <div class="flex items-start gap-2 text-xs text-gray-500 max-w-xs">
+                                            <i data-lucide="map-pin" class="w-3.5 h-3.5 mt-0.5 text-gray-400"></i>
+                                            <span class="line-clamp-1" title="{{ $cus->address }}">{{ $cus->address }}</span>
+                                        </div>
+                                        @else
+                                        <div class="text-xs text-gray-300 italic pl-5">Chưa có địa chỉ</div>
+                                        @endif
+                                    </div>
+                                </td>
+
+                                @if(Auth::user()->role === 'admin')
+                                <td class="px-6 py-4 text-right align-top">
+                                    <span class="font-bold text-gray-800 text-base">{{ number_format($cus->orders_sum_total_amount ?? 0, 0, ',', '.') }} đ</span>
+                                </td>
+                                @endif
+
+                                <td class="px-6 py-4 text-right align-top">
+                                    <div class="flex justify-end items-center gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <button onclick="openEditCustomer({{ $cus->id }})" class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Sửa thông tin">
+                                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                        </button>
+                                        
+                                        @if(Auth::user()->role === 'admin')
+                                            <button onclick="deleteCustomer({{ $cus->id }})" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Xóa hồ sơ">
+                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                            </button>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="{{ Auth::user()->role === 'admin' ? 4 : 3 }}" class="px-6 py-20 text-center">
+                                    <div class="flex flex-col items-center justify-center text-gray-300">
+                                        <div class="bg-gray-50 p-4 rounded-full mb-3">
+                                            <i data-lucide="users" class="w-8 h-8 text-gray-400"></i>
+                                        </div>
+                                        <p class="text-gray-500 font-medium">Không tìm thấy khách hàng nào</p>
+                                        <p class="text-xs mt-1">Thử tìm kiếm với từ khóa khác</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
                 @if($customers->hasPages())
-                <div class="px-6 py-4 border-t border-gray-100 bg-gray-50">
+                <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-center">
                     {{ $customers->links() }}
                 </div>
                 @endif
@@ -240,30 +254,18 @@
         const appUrl = "{{ url('/') }}";
 
         function deleteCustomer(id) {
-            if(!confirm('Bạn có chắc chắn muốn xóa khách hàng này?')) return;
-
+            if(!confirm('Bạn có chắc chắn muốn xóa khách hàng này? Mọi lịch sử đơn hàng cũng có thể bị ảnh hưởng!')) return;
             const token = document.querySelector('meta[name="csrf-token"]').content;
-            
             fetch(`${appUrl}/admin/customers/${id}`, {
                 method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': token
-                }
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token }
             })
             .then(res => res.json())
             .then(data => {
-                if(data.success) {
-                    alert(data.message);
-                    location.reload();
-                } else {
-                    alert('Lỗi: ' + data.message);
-                }
+                if(data.success) { alert(data.message); location.reload(); }
+                else { alert('Lỗi: ' + data.message); }
             })
-            .catch(err => {
-                console.error(err);
-                alert('Lỗi hệ thống khi xóa khách hàng!');
-            });
+            .catch(err => { console.error(err); alert('Lỗi hệ thống!'); });
         }
     </script>
 </body>

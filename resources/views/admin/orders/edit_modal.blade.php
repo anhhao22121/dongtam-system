@@ -25,20 +25,20 @@
                         <div class="col-span-12 lg:col-span-4 space-y-6">
                             <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 space-y-4">
                                 <div>
-                                    <label class="label-std">Khách Hàng</label>
-                                    <select name="customer_id" id="e_customer_id" class="input-std" required>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Khách Hàng</label>
+                                    <select name="customer_id" id="e_customer_id" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium" required>
                                         @foreach($customers as $cus)
                                             <option value="{{ $cus->id }}">{{ $cus->name }} - {{ $cus->phone }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="label-std">Ngày giao</label>
-                                    <input type="date" name="delivery_date" id="e_delivery_date" class="input-std">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Ngày giao</label>
+                                    <input type="date" name="delivery_date" id="e_delivery_date" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm">
                                 </div>
                                 <div>
-                                    <label class="label-std">Trạng thái</label>
-                                    <select name="status" id="e_status" class="input-std">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Trạng thái</label>
+                                    <select name="status" id="e_status" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium">
                                         <option value="new">Mới tạo</option>
                                         <option value="processing">Đang xử lý</option>
                                         <option value="done">Hoàn thành</option>
@@ -46,8 +46,8 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="label-std">Ghi chú chung</label>
-                                    <textarea name="note" id="e_note" rows="3" class="input-std"></textarea>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Ghi chú chung</label>
+                                    <textarea name="note" id="e_note" rows="3" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -78,11 +78,11 @@
                                                 <input type="checkbox" id="e_vat_toggle" name="vat_check" class="w-4 h-4 rounded text-blue-600" onchange="calculateEditTotal()">
                                                 <label for="e_vat_toggle" class="text-gray-600 font-medium select-none">Thuế VAT (8%)</label>
                                             </div>
-                                            <input type="text" id="e_vat_amount" class="w-32 bg-transparent text-right text-gray-500 font-medium" readonly>
+                                            <input type="text" id="e_vat_amount" class="w-32 bg-transparent text-right text-gray-500 font-medium border-none p-0 focus:ring-0" readonly>
                                         </div>
                                         <div class="flex justify-between items-center pt-2 border-t border-blue-200">
                                             <span class="text-lg font-black text-blue-900 uppercase">TỔNG CỘNG:</span>
-                                            <input type="text" id="e_grand_total" class="w-48 text-right bg-transparent outline-none text-xl font-black text-blue-600" readonly>
+                                            <input type="text" id="e_grand_total" class="w-48 text-right bg-transparent outline-none text-xl font-black text-blue-600 border-none p-0" readonly>
                                         </div>
                                     </div>
                                 </div>
@@ -93,9 +93,8 @@
             </div>
 
             <div class="bg-white px-6 py-4 border-t flex justify-end gap-3 sticky bottom-0 z-50">
-                <button type="button" onclick="closeEditModal()" class="px-6 py-2.5 rounded-lg border font-medium text-gray-600 hover:bg-gray-50">Huỷ bỏ</button>
-                
-                <button type="submit" id="btn-update-order" form="editOrderForm" class="bg-blue-600 text-white px-8 py-2.5 rounded-lg font-bold hover:bg-blue-700 shadow-md flex items-center gap-2">
+                <button type="button" onclick="closeEditModal()" class="px-6 py-2.5 rounded-lg border font-medium text-gray-600 hover:bg-gray-50 transition-colors">Huỷ bỏ</button>
+                <button type="submit" id="btn-update-order" form="editOrderForm" class="bg-blue-600 text-white px-8 py-2.5 rounded-lg font-bold hover:bg-blue-700 shadow-md flex items-center gap-2 transition-all">
                     <i data-lucide="save" class="w-4 h-4"></i> Cập nhật
                 </button>
             </div>
@@ -110,20 +109,28 @@
         document.getElementById('editOrderModal').classList.add('hidden');
     }
 
-    // Hàm Helper: Parse số từ chuỗi định dạng (để đảm bảo tính toán đúng)
+    // --- HÀM HELPER ---
+    // 1. Parse số từ string (ví dụ: "100.000" -> 100000)
     function parseLocaleNumber(stringNumber) {
         if (!stringNumber) return 0;
         return parseFloat(stringNumber.toString().replace(/\./g, '')) || 0;
     }
 
-    // --- HÀM MỞ MODAL VÀ LOAD DỮ LIỆU ---
+    // 2. Format số thành tiền tệ (ví dụ: 100000 -> "100.000")
+    function formatCurrency(input) {
+        let value = input.value.replace(/\D/g, '');
+        if (value === '') return;
+        input.value = parseInt(value).toLocaleString('vi-VN');
+    }
+
+    // --- MỞ MODAL ---
     function openEditOrder(id) {
         const modal = document.getElementById('editOrderModal');
         modal.classList.remove('hidden');
         document.getElementById('e_title_id').innerText = '#' + id;
         document.getElementById('e_order_id').value = id;
 
-        // Reset form
+        // Reset form UI
         document.getElementById('e_product_list').innerHTML = '<div class="text-center py-10"><i data-lucide="loader-2" class="w-8 h-8 animate-spin mx-auto text-gray-400"></i></div>';
         if(typeof lucide !== 'undefined') lucide.createIcons();
 
@@ -134,25 +141,21 @@
                 if(res.success) {
                     const order = res.data;
                     
-                    // 1. Fill Header Info
+                    // Fill thông tin chung
                     document.getElementById('e_customer_id').value = order.customer_id;
                     document.getElementById('e_delivery_date').value = order.delivery_date;
                     document.getElementById('e_status').value = order.status;
                     document.getElementById('e_note').value = order.note;
-                    
-                    // 2. Fill Totals
                     document.getElementById('e_shipping_fee').value = new Intl.NumberFormat('vi-VN').format(order.shipping_fee);
                     document.getElementById('e_vat_toggle').checked = (order.vat_amount > 0);
 
-                    // 3. Fill Products
+                    // Fill sản phẩm
                     const container = document.getElementById('e_product_list');
-                    container.innerHTML = ''; // Clear loading
+                    container.innerHTML = '';
                     editProductIndex = 0;
 
                     if(order.items && order.items.length > 0) {
-                        order.items.forEach(item => {
-                            addEditProductRow(item); 
-                        });
+                        order.items.forEach(item => { addEditProductRow(item); });
                     } else {
                         addEditProductRow(); 
                     }
@@ -161,13 +164,11 @@
             });
     }
 
-    // --- HÀM THÊM DÒNG SẢN PHẨM ---
+    // --- THÊM DÒNG SẢN PHẨM ---
     function addEditProductRow(data = null) {
         const idx = editProductIndex++;
         
         let optionsHtml = '<option value="" data-price="0">-- Chọn sản phẩm --</option>';
-        
-        // Kiểm tra xem allProducts có tồn tại không để tránh lỗi
         if (typeof allProducts !== 'undefined') {
             allProducts.forEach(p => {
                 const isSelected = (data && data.product_id == p.id) ? 'selected' : '';
@@ -188,7 +189,7 @@
                 <button type="button" onclick="this.closest('.product-item-edit').remove(); calculateEditTotal()" class="absolute -top-2 -right-2 bg-white border text-gray-400 hover:text-red-500 rounded-full p-1 shadow-sm z-10"><i data-lucide="x" class="w-4 h-4"></i></button>
                 <div class="flex flex-col md:flex-row gap-4">
                     <div class="w-full md:w-24 flex-shrink-0 flex flex-col gap-2 items-center">
-                        <div class="label-std text-center w-full">Ảnh</div>
+                        <div class="text-xs font-bold text-gray-500 uppercase">Ảnh</div>
                         <div class="w-24 h-24 rounded-lg border bg-white p-1 flex items-center justify-center overflow-hidden">
                             <img src="" class="e-img-display w-full h-full object-cover rounded hidden">
                             <div class="e-img-placeholder flex flex-col items-center text-gray-300"><i data-lucide="image" class="w-8 h-8"></i></div>
@@ -196,27 +197,27 @@
                     </div>
                     <div class="flex-1 space-y-3">
                         <div>
-                            <label class="label-std">Sản phẩm</label>
-                            <select name="products[${idx}][id]" class="input-std e-product-select" onchange="updateEditProductInfo(this)" required>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Sản phẩm</label>
+                            <select name="products[${idx}][id]" class="w-full p-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none e-product-select" onchange="updateEditProductInfo(this)" required>
                                 ${optionsHtml}
                             </select>
                         </div>
                         <div class="grid grid-cols-4 gap-3">
-                            <div><label class="label-std text-center">SL</label><input type="text" name="products[${idx}][qty]" class="e-qty input-std text-center font-bold" value="${qty}" oninput="formatCurrency(this); calculateEditRow(this)"></div>
-                            <div><label class="label-std text-right">Đơn giá</label><input type="text" name="products[${idx}][price]" class="e-price input-std text-right" value="${price}" oninput="formatCurrency(this); calculateEditRow(this)"></div>
-                            <div><label class="label-std text-center">Giảm %</label><input type="number" name="products[${idx}][discount]" class="e-discount input-std text-center text-red-500" value="${discount}" oninput="calculateEditRow(this)"></div>
-                            <div><label class="label-std text-right">Thành tiền</label><input type="text" class="e-subtotal input-std text-right bg-gray-50" readonly value="${subtotal}"></div>
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1 text-center">SL</label><input type="text" name="products[${idx}][qty]" class="e-qty w-full p-2 text-center font-bold border border-gray-200 rounded-lg text-sm" value="${qty}" oninput="formatCurrency(this); calculateEditRow(this)"></div>
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1 text-right">Đơn giá</label><input type="text" name="products[${idx}][price]" class="e-price w-full p-2 text-right border border-gray-200 rounded-lg text-sm" value="${price}" oninput="formatCurrency(this); calculateEditRow(this)"></div>
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1 text-center">Giảm %</label><input type="number" name="products[${idx}][discount]" class="e-discount w-full p-2 text-center text-red-500 font-bold border border-gray-200 rounded-lg text-sm" value="${discount}" oninput="calculateEditRow(this)"></div>
+                            <div><label class="block text-xs font-bold text-gray-500 uppercase mb-1 text-right">Thành tiền</label><input type="text" class="e-subtotal w-full p-2 text-right bg-gray-100 font-bold text-blue-600 border border-gray-200 rounded-lg text-sm" readonly value="${subtotal}"></div>
                         </div>
-                        <input type="text" name="products[${idx}][note]" class="input-std input-note" placeholder="Ghi chú..." value="${note}">
+                        <input type="text" name="products[${idx}][note]" class="w-full p-2 border border-gray-200 rounded-lg text-xs italic text-gray-600" placeholder="Ghi chú sản phẩm..." value="${note}">
                     </div>
-                    <div class="w-full md:w-32 border-l pl-4 border-dashed">
-                        <div class="label-std text-center text-blue-600">File</div>
-                        <label class="block w-full h-24 rounded-lg border-2 border-dashed border-blue-200 bg-blue-50 cursor-pointer flex flex-col items-center justify-center relative">
+                    <div class="w-full md:w-32 border-l pl-4 border-dashed border-gray-300">
+                        <div class="block text-xs font-bold text-blue-600 uppercase mb-1 text-center">File đính kèm</div>
+                        <label class="block w-full h-24 rounded-lg border-2 border-dashed border-blue-200 bg-blue-50 cursor-pointer flex flex-col items-center justify-center relative hover:bg-blue-100 transition-colors">
                             <div class="text-center"><i data-lucide="paperclip" class="text-blue-300 w-5 h-5 mb-1"></i><span class="text-[9px] uppercase text-blue-400 font-bold">Upload</span></div>
                             <input type="file" name="products[${idx}][attachment]" class="absolute inset-0 opacity-0 cursor-pointer">
                         </label>
                         ${oldAttachInput}
-                        ${(data && data.attachment) ? '<div class="text-[9px] text-green-600 mt-1 text-center truncate">Đã có file</div>' : ''}
+                        ${(data && data.attachment) ? '<div class="text-[9px] text-green-600 mt-1 text-center truncate font-bold"><i data-lucide="check" class="w-3 h-3 inline"></i> Đã có file</div>' : ''}
                     </div>
                 </div>
             </div>
@@ -233,7 +234,7 @@
         if(typeof lucide !== 'undefined') lucide.createIcons();
     }
 
-    // --- CÁC HÀM TÍNH TOÁN ---
+    // --- TÍNH TOÁN ---
     function updateEditProductInfo(select, resetPrice = true) {
         const option = select.options[select.selectedIndex];
         const row = select.closest('.product-item-edit');
@@ -277,12 +278,10 @@
         document.getElementById('e_grand_total').value = (sub + ship + vat).toLocaleString('vi-VN') + ' VNĐ';
     }
 
-    // --- SUBMIT EDIT FORM (ĐÃ SỬA LỖI NULL) ---
+    // --- SUBMIT ---
     document.getElementById('editOrderForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const id = document.getElementById('e_order_id').value;
-        
-        // FIX: Lấy nút bằng ID để chắc chắn tìm thấy
         const btn = document.getElementById('btn-update-order'); 
         const oldText = btn ? btn.innerHTML : 'Cập nhật';
         
@@ -292,7 +291,7 @@
         }
 
         const formData = new FormData(this);
-        // Clean format numbers
+        // Clean format numbers (bỏ dấu chấm)
         document.querySelectorAll('#editOrderForm .e-price, #editOrderForm .e-qty, #e_shipping_fee').forEach(inp => {
             if(inp.value) formData.set(inp.name, inp.value.replace(/\./g, ''));
         });

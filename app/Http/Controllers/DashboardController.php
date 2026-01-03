@@ -4,135 +4,121 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Customer;
+use App\Models\Product;
+use App\Models\User; // Nhớ thêm model User
 use Illuminate\Http\Request;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $today = Carbon::today();
-        $yesterday = Carbon::yesterday();
-        $currentYear = date('Y');
+        // 1. XÁC ĐỊNH THỜI GIAN
+        $filter = $request->get('date_filter', 'this_month');
+        $now = Carbon::now();
 
-        // --- 1. KPI CARDS (So sánh Hôm nay vs Hôm qua) ---
-        
-        // Doanh thu
-        $revenueToday = Order::whereDate('created_at', $today)->where('status', 'done')->sum('total_amount');
-        $revenueYesterday = Order::whereDate('created_at', $yesterday)->where('status', 'done')->sum('total_amount');
-        $revenueGrowth = $this->calculateGrowth($revenueToday, $revenueYesterday);
-
-        // Đơn hàng (Trừ đơn hủy)
-        $ordersToday = Order::whereDate('created_at', $today)->where('status', '!=', 'cancel')->count();
-        $ordersYesterday = Order::whereDate('created_at', $yesterday)->where('status', '!=', 'cancel')->count();
-        $ordersGrowth = $this->calculateGrowth($ordersToday, $ordersYesterday);
-
-        // Khách mới
-        $customersToday = Customer::whereDate('created_at', $today)->count();
-        $customersYesterday = Customer::whereDate('created_at', $yesterday)->count();
-        $customersGrowth = $this->calculateGrowth($customersToday, $customersYesterday);
-
-        // Khách cũ quay lại (Mua hôm nay nhưng đăng ký trước hôm nay)
-            // 1. Lấy danh sách tất cả ID khách hàng có đơn hàng (không tính đơn hủy) trong ngày hôm nay
-            $todayCustomerIds = Order::whereDate('created_at', $today)
-                ->where('status', '!=', 'cancel')
-                ->pluck('customer_id')
-                ->unique();
-
-            // 2. Đếm xem trong danh sách đó, ai đã từng có đơn hàng hoàn thành TRƯỚC ngày hôm nay
-            $returningCustomersToday = Order::whereIn('customer_id', $todayCustomerIds)
-                ->where('status', 'done')
-                ->whereDate('created_at', '<', $today) // Phải mua ở một ngày trong quá khứ
-                ->distinct('customer_id')
-                ->count('customer_id');
-            
-
-        // Top 1 Sản phẩm hôm nay
-        $bestSellingProduct = DB::table('order_items')
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->join('products', 'products.id', '=', 'order_items.product_id')
-            ->whereDate('orders.created_at', $today)
-            ->where('orders.status', 'done')
-            ->select('products.name', DB::raw('sum(order_items.quantity) as total_qty'))
-            ->groupBy('products.name')
-            ->orderByDesc('total_qty')
-            ->first();
-
-        // --- 2. BIỂU ĐỒ (CHARTS) ---
-
-        // Biểu đồ Doanh thu 12 tháng (Logic điền số 0 cho tháng thiếu)
-        $monthlyRevenue = Order::where('status', 'done')
-            ->whereYear('created_at', $currentYear)
-            ->select(
-                DB::raw('sum(total_amount) as sum'), 
-                DB::raw("strftime('%m', created_at) as month") // Lưu ý: Nếu dùng MySQL thì sửa thành DATE_FORMAT(created_at, '%m')
-            )
-            ->groupBy('month')
-            ->pluck('sum', 'month')
-            ->toArray();
-
-        $chartDataMonth = [];
-        for ($i = 1; $i <= 12; $i++) {
-            // Key tháng trả về có thể là '01', '02' hoặc '1', '2' tùy database
-            $keyPad = str_pad($i, 2, '0', STR_PAD_LEFT); 
-            // Thử cả 2 trường hợp key để chắc chắn lấy được dữ liệu
-            $chartDataMonth[] = ($monthlyRevenue[$keyPad] ?? $monthlyRevenue[$i] ?? 0);
+        switch ($filter) {
+            case 'today':
+                $start = $now->copy()->startOfDay(); $end = $now->copy()->endOfDay();
+                $prevStart = $now->copy()->subDay()->startOfDay(); $prevEnd = $now->copy()->subDay()->endOfDay();
+                $label = 'Hôm nay';
+                break;
+            case 'this_week':
+                $start = $now->copy()->startOfWeek(); $end = $now->copy()->endOfWeek();
+                $prevStart = $now->copy()->subWeek()->startOfWeek(); $prevEnd = $now->copy()->subWeek()->endOfWeek();
+                $label = 'Tuần này';
+                break;
+            case 'this_year':
+                $start = $now->copy()->startOfYear(); $end = $now->copy()->endOfYear();
+                $prevStart = $now->copy()->subYear()->startOfYear(); $prevEnd = $now->copy()->subYear()->endOfYear();
+                $label = 'Năm nay';
+                break;
+            case 'this_month':
+            default:
+                $start = $now->copy()->startOfMonth(); $end = $now->copy()->endOfMonth();
+                $prevStart = $now->copy()->subMonth()->startOfMonth(); $prevEnd = $now->copy()->subMonth()->endOfMonth();
+                $label = 'Tháng này';
+                break;
         }
 
-        // Biểu đồ Tròn: Top 5 Sản phẩm bán chạy (Năm nay)
-        $topProductsQuery = DB::table('order_items')
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->join('products', 'products.id', '=', 'order_items.product_id')
-            ->where('orders.status', 'done')
-            ->whereYear('orders.created_at', $currentYear)
-            ->select('products.name', DB::raw('sum(order_items.quantity) as total_qty'))
-            ->groupBy('products.name')
-            ->orderByDesc('total_qty')
-            ->limit(5)
-            ->get();
-            
-        $pieLabels = $topProductsQuery->pluck('name');
-        $pieData = $topProductsQuery->pluck('total_qty');
+        // 2. TÍNH TOÁN KPI
+        $revenue = Order::whereBetween('created_at', [$start, $end])->where('status', '!=', 'cancel')->sum('total_amount');
+        $prevRevenue = Order::whereBetween('created_at', [$prevStart, $prevEnd])->where('status', '!=', 'cancel')->sum('total_amount');
+        $revenueGrowth = $this->calcGrowth($revenue, $prevRevenue);
 
-        // Biểu đồ Cột: Doanh thu theo Năm (5 năm gần nhất)
-        $yearlyRevenue = Order::where('status', 'done')
-            ->select(
-                DB::raw('sum(total_amount) as sum'), 
-                DB::raw("strftime('%Y', created_at) as year") // MySQL: DATE_FORMAT(created_at, '%Y')
-            )
-            ->groupBy('year')
-            ->orderBy('year', 'desc')
-            ->limit(5)
-            ->pluck('sum', 'year')
-            ->toArray();
-            
-        $chartDataYearKeys = array_reverse(array_keys($yearlyRevenue));
-        $chartDataYearValues = array_reverse(array_values($yearlyRevenue));
+        $ordersCount = Order::whereBetween('created_at', [$start, $end])->count();
+        $prevOrdersCount = Order::whereBetween('created_at', [$prevStart, $prevEnd])->count();
+        $ordersGrowth = $this->calcGrowth($ordersCount, $prevOrdersCount);
 
-        // --- 3. DANH SÁCH (TABLES) ---
+        $newCustomers = Customer::whereBetween('created_at', [$start, $end])->count();
+        $prevNewCustomers = Customer::whereBetween('created_at', [$prevStart, $prevEnd])->count();
+        $customerGrowth = $this->calcGrowth($newCustomers, $prevNewCustomers);
+
+        // 3. TÍNH KHÁCH QUAY LẠI
+        $activeCustomerIds = Order::whereBetween('created_at', [$start, $end])
+            ->where('status', 'done')
+            ->distinct()->pluck('customer_id');
         
-        // Top 5 Khách hàng VIP
-        $topCustomers = Customer::withSum(['orders' => function($q) {
-                $q->where('status', 'done');
-            }], 'total_amount')
-            ->orderByDesc('orders_sum_total_amount')
+        $totalActiveBuyers = $activeCustomerIds->count();
+        $returningCustomers = 0;
+
+        if ($totalActiveBuyers > 0) {
+            $returningCustomers = Order::whereIn('customer_id', $activeCustomerIds)
+                ->where('status', 'done')
+                ->select('customer_id')
+                ->groupBy('customer_id')
+                ->havingRaw('COUNT(*) > 1')
+                ->get()->count();
+        }
+        $retentionRate = $totalActiveBuyers > 0 ? round(($returningCustomers / $totalActiveBuyers) * 100, 1) : 0;
+
+        // 4. BIỂU ĐỒ DOANH THU
+        $chartData = Order::select(DB::raw('DATE(created_at) as date'), DB::raw('SUM(total_amount) as total'))
+            ->whereBetween('created_at', [$start, $end])->where('status', '!=', 'cancel')
+            ->groupBy('date')->orderBy('date')->get();
+
+        $chartLabels = $chartData->pluck('date')->map(function($date){ return Carbon::parse($date)->format('d/m'); })->toArray();
+        $chartValues = $chartData->pluck('total')->toArray();
+
+        // 5. TOP SẢN PHẨM
+        $topProducts = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->whereBetween('orders.created_at', [$start, $end])
+            ->where('orders.status', 'done')
+            ->select('products.name', 'products.image', DB::raw('SUM(order_items.quantity) as total_qty'), DB::raw('SUM(order_items.total_price) as total_revenue'))
+            ->groupBy('products.id', 'products.name', 'products.image')
+            ->orderByDesc('total_qty') // Xếp theo số lượng bán
+            ->limit(5)->get();
+
+        // --- 6. MỚI: TOP NHÂN VIÊN (Fix lỗi: đưa lên trước return) ---
+        $topEmployees = Order::whereBetween('created_at', [$start, $end])
+            ->where('status', 'done')
+            ->whereNotNull('user_id')
+            ->select('user_id', DB::raw('SUM(total_amount) as revenue'), DB::raw('COUNT(id) as total_orders'))
+            ->with('user')
+            ->groupBy('user_id')
+            ->orderByDesc('revenue') // Xếp theo doanh thu
             ->limit(5)
             ->get();
 
-        // --- TRẢ VỀ VIEW (SỬA LẠI ĐƯỜNG DẪN Ở ĐÂY) ---
+        // 7. ĐƠN HÀNG GẦN ĐÂY
+        $recentOrders = Order::with('user', 'customer')->latest()->take(5)->get();
+
         return view('admin.dashboard.index', compact(
-            'revenueToday', 'revenueGrowth',
-            'ordersToday', 'ordersGrowth',
-            'customersToday', 'customersGrowth',
-            'returningCustomersToday', 'bestSellingProduct',
-            'chartDataMonth', 'pieLabels', 'pieData',
-            'chartDataYearKeys', 'chartDataYearValues',
-            'topCustomers'
+            'revenue', 'revenueGrowth',
+            'ordersCount', 'ordersGrowth',
+            'newCustomers', 'customerGrowth',
+            'returningCustomers', 'retentionRate',
+            'chartLabels', 'chartValues',
+            'topProducts', 'recentOrders', 
+            'topEmployees', // Đã có biến này
+            'filter', 'label'
         ));
     }
 
-    private function calculateGrowth($current, $previous)
+    private function calcGrowth($current, $previous)
     {
         if ($previous == 0) return $current > 0 ? 100 : 0;
         return round((($current - $previous) / $previous) * 100, 1);

@@ -84,8 +84,10 @@ class OrderController extends Controller
             else $growth[$status] = 0;
         }
 
-        // 3. QUERY DANH SÁCH
-        $query = \App\Models\Order::with(['customer', 'items.product'])->latest();
+        // 3. QUERY DANH SÁCH (QUAN TRỌNG: Đã thêm 'user' vào with)
+        // Thêm 'user' vào mảng dưới đây để lấy thông tin người tạo đơn
+        $query = \App\Models\Order::with(['customer', 'items.product', 'user'])->latest();
+        
         $applyDate($query); // Lọc theo ngày
 
         if ($request->filled('keyword')) {
@@ -128,6 +130,7 @@ class OrderController extends Controller
         try {
             DB::beginTransaction();
 
+            // 1. Tính toán Subtotal trước
             $subtotal = 0;
             foreach ($request->products as $prod) {
                 $price = (float) str_replace('.', '', $prod['price']);
@@ -136,12 +139,15 @@ class OrderController extends Controller
                 $subtotal += ($price * $qty) * ((100 - $discount) / 100);
             }
 
+            // 2. Tính các phí khác
             $shippingFee = (float) str_replace('.', '', $request->shipping_fee ?? 0);
             $vatAmount = $request->has('vat_check') ? $subtotal * 0.08 : 0;
             $totalAmount = $subtotal + $shippingFee + $vatAmount;
 
-            $order = Order::create([
+            // 3. TẠO ĐƠN HÀNG (HEADER)
+            $order = \App\Models\Order::create([
                 'customer_id' => $request->customer_id,
+                'user_id' => auth()->id(), // <--- QUAN TRỌNG: Lưu ID người tạo đơn
                 'subtotal' => $subtotal,
                 'shipping_fee' => $shippingFee,
                 'vat_amount' => $vatAmount,
@@ -151,6 +157,7 @@ class OrderController extends Controller
                 'note' => $request->note,
             ]);
 
+            // 4. TẠO CHI TIẾT (ITEMS)
             foreach ($request->products as $key => $prod) {
                 if (empty($prod['id'])) continue;
 
@@ -159,7 +166,7 @@ class OrderController extends Controller
                 $discount = (float) ($prod['discount'] ?? 0);
                 $lineTotal = ($price * $qty) * ((100 - $discount) / 100);
 
-                // Upload File
+                // Upload File (Logic cũ của bạn)
                 $attachmentPath = null;
                 if ($request->hasFile("products.$key.attachment")) {
                     $file = $request->file("products.$key.attachment");
@@ -179,8 +186,6 @@ class OrderController extends Controller
                     'note' => $prod['note'] ?? null,
                     'attachment' => $attachmentPath
                 ]);
-                
-                // LƯU Ý: Đã bỏ đoạn decrement stock ở đây để chờ lúc Export mới trừ
             }
 
             DB::commit();

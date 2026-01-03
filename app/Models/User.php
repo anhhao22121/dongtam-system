@@ -21,6 +21,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        // --- CÁC CỘT MỚI CHO PHÂN QUYỀN ---
+        'role',      // 'admin' hoặc 'staff'
+        'is_active', // Trạng thái hoạt động
+        'phone',     // Số điện thoại
     ];
 
     /**
@@ -43,6 +47,19 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean', // Cast cột này sang boolean cho chuẩn
         ];
+    }
+
+    // --- MỐI QUAN HỆ: Một nhân viên có thể xử lý nhiều đơn hàng ---
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    // --- HELPER: Hàm kiểm tra nhanh quyền Admin ---
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
     }
 }

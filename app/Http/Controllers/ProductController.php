@@ -253,4 +253,35 @@ class ProductController extends Controller
             'message' => 'Thêm sản phẩm thành công!'
         ]);
     }
+    // --- 6. CẬP NHẬT TỒN KHO (Dành cho cả Nhân viên) ---
+    public function updateStock(Request $request, $id)
+    {
+        // Validate số lượng nhập vào (phải là số nguyên dương)
+        $request->validate([
+            'stock_quantity' => 'required|integer|min:1' 
+        ]);
+
+        try {
+            $product = Product::findOrFail($id);
+            
+            // LOGIC CŨ (SAI): Ghi đè
+            // $product->update(['stock_quantity' => $request->stock_quantity]);
+
+            // LOGIC MỚI (ĐÚNG): Cộng dồn
+            // Cách 1: Dùng increment (tăng lên)
+            $product->increment('stock_quantity', $request->stock_quantity);
+
+            // Hoặc Cách 2: Cộng thủ công (nếu muốn kiểm soát kỹ hơn)
+            // $newStock = $product->stock_quantity + $request->stock_quantity;
+            // $product->update(['stock_quantity' => $newStock]);
+
+            return response()->json([
+                'success' => true, 
+                'message' => 'Đã nhập thêm ' . $request->stock_quantity . ' sản phẩm vào kho. Tổng tồn: ' . $product->fresh()->stock_quantity
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Lỗi: ' . $e->getMessage()], 500);
+        }
+    }
 }
